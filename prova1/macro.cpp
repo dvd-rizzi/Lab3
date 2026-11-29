@@ -24,8 +24,12 @@ void expfit(TString data, double infvoltage, double topvoltage) {
     TGraphErrors *dati = new TGraphErrors(data, "%lg %lg %lg %lg*");
     TF1 *exp = new TF1("exponential", "[0]*exp(x/([1]))");
     exp->SetParNames("I_0", "etaV_T");
-    exp->SetParameter(0, 1e-3);
-    exp->SetParameter(1, 26.0);
+    //Germanio
+    // exp->SetParameter(0, 5e-3);
+    // exp->SetParameter(1, 25.5);
+    //Silicio
+    exp->SetParameter(0, 1e-6);
+    exp->SetParameter(1, 50.0);
     exp->SetRange(infvoltage, topvoltage);
     dati->Fit(exp, "R");
     TCanvas *c2 = new TCanvas("c2", "Caratteristica");//, 800, 600);
@@ -42,8 +46,10 @@ void expfit(TString data, double infvoltage, double topvoltage) {
     c2->SaveAs("Immagini/caratteristica.pdf");
 }
 
-void lnfit_ger(TString data,double infvoltage, double topvoltage) {
+void lnfit_ger(TString data, double infvoltage, double topvoltage) {
     double v, i, v_err, i_err;
+    const double offset = 2.38644;
+
     std::vector<double> voltage;
     std::vector<double> lncurrent;
     std::vector<double> voltage_err;
@@ -58,7 +64,7 @@ void lnfit_ger(TString data,double infvoltage, double topvoltage) {
     while (mydata >> v >> i >> v_err >> i_err) {
         if (v < infvoltage || v > topvoltage) continue;
 
-        voltage.push_back(v);
+        voltage.push_back(v + offset);
         lncurrent.push_back(std::log(i));
         voltage_err.push_back(v_err);
         current_err.push_back(i_err);
@@ -72,22 +78,23 @@ void lnfit_ger(TString data,double infvoltage, double topvoltage) {
         voltage_err.data()
     );
 
-    TF1 *ln = new TF1("logfit", "-[1]*log([0]) + [1]*x");
+    TF1 *ln = new TF1("logfit_ger",
+        "-[1]*log([0]) + [1]*x");
+
     ln->SetParNames("I_0", "etaV_T_Ger");
     ln->SetParameter(0, 5e-3);
     ln->SetParameter(1, 25.5);
-    // ln->SetParLimits(0, 1e-9, 1.0);
-    //ln->SetParLimits(1, 20, 30);
 
     dati->Fit(ln);
 
     TCanvas *c3 = new TCanvas("c3", "Caratteristica_ln", 800, 600);
+
     dati->SetMarkerStyle(20);
     dati->SetLineColor(4);
     dati->SetMarkerColor(4);
     dati->SetTitle("");
     dati->GetXaxis()->SetTitle("ln(Corrente / 1 mA)");
-    dati->GetYaxis()->SetTitle("Tensione (mV)");
+    dati->GetYaxis()->SetTitle("Tensione corretta (mV)");
     dati->Draw("AP");
 
     ln->SetLineColor(2);
@@ -97,8 +104,12 @@ void lnfit_ger(TString data,double infvoltage, double topvoltage) {
     c3->SaveAs("Immagini/Caratteristica_ln_ger.pdf");
 }
 
-void lnfit_sil(TString data,double infvoltage, double topvoltage) {
+
+
+void lnfit_sil(TString data, double infvoltage, double topvoltage) {
     double v, i, v_err, i_err;
+    const double offset = 2.38644;
+
     std::vector<double> voltage;
     std::vector<double> lncurrent;
     std::vector<double> voltage_err;
@@ -113,7 +124,7 @@ void lnfit_sil(TString data,double infvoltage, double topvoltage) {
     while (mydata >> v >> i >> v_err >> i_err) {
         if (v < infvoltage || v > topvoltage) continue;
 
-        voltage.push_back(v);
+        voltage.push_back(v + offset);
         lncurrent.push_back(std::log(i));
         voltage_err.push_back(v_err);
         current_err.push_back(0.0);
@@ -127,22 +138,23 @@ void lnfit_sil(TString data,double infvoltage, double topvoltage) {
         voltage_err.data()
     );
 
-    TF1 *ln = new TF1("logfit", "-[1]*log([0]) + [1]*x");
+    TF1 *ln = new TF1("logfit_sil",
+        "-[1]*log([0]) + [1]*x");
+
     ln->SetParNames("I_0", "etaV_T_Sil");
-    ln->SetParameter(0, 5e-3);
-    ln->SetParameter(1, 53.0);
-    // ln->SetParLimits(0, 1e-9, 1.0);
-    //ln->SetParLimits(1, 45, 60);
+    ln->SetParameter(0, 1e-6);
+    ln->SetParameter(1, 50.0);
 
     dati->Fit(ln);
 
     TCanvas *c5 = new TCanvas("c5", "Caratteristica_ln", 800, 600);
+
     dati->SetMarkerStyle(20);
     dati->SetLineColor(4);
     dati->SetMarkerColor(4);
     dati->SetTitle("");
     dati->GetXaxis()->SetTitle("ln(Corrente / 1 mA)");
-    dati->GetYaxis()->SetTitle("Tensione (mV)");
+    dati->GetYaxis()->SetTitle("Tensione corretta (mV)");
     dati->Draw("AP");
 
     ln->SetLineColor(2);
@@ -151,6 +163,7 @@ void lnfit_sil(TString data,double infvoltage, double topvoltage) {
     c5->SetGrid();
     c5->SaveAs("Immagini/Caratteristica_ln_sil.pdf");
 }
+
 
 
 void Test_fit(TString data) {
