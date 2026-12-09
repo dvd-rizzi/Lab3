@@ -22,14 +22,14 @@ void calibration(TString data) {
 
 void expfit(TString data, double infvoltage, double topvoltage) {
     TGraphErrors *dati = new TGraphErrors(data, "%lg %lg %lg %lg*");
-    TF1 *exp = new TF1("exponential", "[0]*exp(x/([1]))");
+    TF1 *exp = new TF1("exponential", "[0]*(exp(x/([1])))");
     exp->SetParNames("I_0", "etaV_T");
     //Germanio
-    // exp->SetParameter(0, 5e-3);
-    // exp->SetParameter(1, 25.5);
+    exp->SetParameter(0, 5e-3);
+    exp->SetParameter(1, 25.5);
     //Silicio
-    exp->SetParameter(0, 1e-6);
-    exp->SetParameter(1, 50.0);
+    // exp->SetParameter(0, 1e-6);
+    // exp->SetParameter(1, 50.0);
     exp->SetRange(infvoltage, topvoltage);
     dati->Fit(exp, "R");
     TCanvas *c2 = new TCanvas("c2", "Caratteristica");//, 800, 600);
@@ -94,7 +94,7 @@ void lnfit_ger(TString data, double infvoltage, double topvoltage) {
     dati->SetMarkerColor(4);
     dati->SetTitle("");
     dati->GetXaxis()->SetTitle("ln(Corrente / 1 mA)");
-    dati->GetYaxis()->SetTitle("Tensione corretta (mV)");
+    dati->GetYaxis()->SetTitle("Tensione (mV)");
     dati->Draw("AP");
 
     ln->SetLineColor(2);
@@ -154,7 +154,7 @@ void lnfit_sil(TString data, double infvoltage, double topvoltage) {
     dati->SetMarkerColor(4);
     dati->SetTitle("");
     dati->GetXaxis()->SetTitle("ln(Corrente / 1 mA)");
-    dati->GetYaxis()->SetTitle("Tensione corretta (mV)");
+    dati->GetYaxis()->SetTitle("Tensione (mV)");
     dati->Draw("AP");
 
     ln->SetLineColor(2);
